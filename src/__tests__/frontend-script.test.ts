@@ -88,7 +88,7 @@ function element(selector: string): HTMLElement {
 }
 
 function textOf(selector: string): string {
-  return element(selector).textContent ?? ''
+  return element(selector).textContent
 }
 
 function displayOf(selector: string): string {
@@ -102,6 +102,7 @@ function fetchedUrls(): string[] {
 /** Mounts the real page markup and runs the real script exactly once. */
 function mountPage(): void {
   const parsed = new DOMParser().parseFromString(indexHtml, 'text/html')
+  // eslint-disable-next-line unicorn/prefer-dom-node-html-methods -- jsdom does not implement getHTML()
   document.body.innerHTML = parsed.body.innerHTML
 
   const addListener = document.addEventListener.bind(document)
@@ -125,14 +126,13 @@ function mountPage(): void {
       if (type !== 'load') addWindowListener(type, listener, options)
     })
 
-  // eslint-disable-next-line no-eval
   globalThis.eval(scriptSource)
   if (!onReady) throw new Error('script.js did not register DOMContentLoaded')
   onReady(new Event('DOMContentLoaded'))
 }
 
-async function submitFeed(url: string): Promise<void> {
-  Object.assign(element('#rssUrl'), { value: url })
+async function submitFeed(): Promise<void> {
+  Object.assign(element('#rssUrl'), { value: FEED_URL })
   element('#translateForm').dispatchEvent(
     new Event('submit', { bubbles: true, cancelable: true })
   )
@@ -161,7 +161,7 @@ describe('public/script.js original feed fetch failure handling', () => {
       translate: okTranslation,
     })
 
-    await submitFeed(FEED_URL)
+    await submitFeed()
 
     const urls = fetchedUrls()
     expect(urls[0]).toBe(PROXY_URL)
@@ -188,7 +188,7 @@ describe('public/script.js original feed fetch failure handling', () => {
       translate: okTranslation,
     })
 
-    await submitFeed(FEED_URL)
+    await submitFeed()
 
     expect(fetchedUrls()).not.toContain(FEED_URL)
     expect(warnSpy).toHaveBeenCalledWith(
@@ -208,7 +208,7 @@ describe('public/script.js original feed fetch failure handling', () => {
       translate: okTranslation,
     })
 
-    await submitFeed(FEED_URL)
+    await submitFeed()
 
     expect(fetchMock).toHaveBeenCalledWith(FEED_URL, { mode: 'cors' })
     expect(warnSpy).not.toHaveBeenCalled()
@@ -223,7 +223,7 @@ describe('public/script.js original feed fetch failure handling', () => {
       translate: okTranslation,
     })
 
-    await submitFeed(FEED_URL)
+    await submitFeed()
 
     expect(fetchedUrls()).not.toContain(FEED_URL)
     expect(warnSpy).not.toHaveBeenCalled()
@@ -242,7 +242,7 @@ describe('public/script.js original feed fetch failure handling', () => {
       },
     })
 
-    await submitFeed(FEED_URL)
+    await submitFeed()
 
     expect(textOf('#errorMessage')).toBe('Translation backend unavailable')
     expect(displayOf('#errorSection')).toBe('block')

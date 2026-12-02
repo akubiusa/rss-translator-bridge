@@ -65,6 +65,7 @@ describe('SSRF protection on the real app', () => {
       ['http://localhost:9/', 'Blocked destination: localhost'],
       ['file:///etc/passwd', 'Unsupported URL scheme: file:'],
       ['ftp://example.com/feed.xml', 'Unsupported URL scheme: ftp:'],
+      // eslint-disable-next-line unicorn/prefer-https -- SSRF fixture, the http:// scheme is intentional
       ['http://user:secret@example.com/', 'URL must not contain credentials'],
     ])('rejects %s with 400', async (target, message) => {
       const response = await get(`url=${encodeURIComponent(target)}`)
@@ -84,6 +85,7 @@ describe('SSRF protection on the real app', () => {
 
     it('returns 400 without fetching when url is given multiple times and becomes an array', async () => {
       const response = await get(
+        // eslint-disable-next-line unicorn/prefer-https -- SSRF fixture, the http:// scheme is intentional
         `url=${encodeURIComponent('http://example.com/a')}&url=${encodeURIComponent('http://example.com/b')}`
       )
 

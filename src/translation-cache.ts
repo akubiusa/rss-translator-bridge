@@ -19,24 +19,19 @@ export class TranslationCache {
 
   /** Returns whether the cache is enabled and its settings are valid. */
   isEnabled(): boolean {
-    if (!this.config.enabled) {
-      return false
-    }
-    if (
-      !Number.isFinite(this.config.ttlMs) ||
-      !Number.isFinite(this.config.maxItems)
-    ) {
-      return false
-    }
-    return this.config.ttlMs > 0 && this.config.maxItems > 0
+    return (
+      this.config.enabled &&
+      Number.isFinite(this.config.ttlMs) &&
+      Number.isFinite(this.config.maxItems) &&
+      this.config.ttlMs > 0 &&
+      this.config.maxItems > 0
+    )
   }
 
   /** Returns the cached translation, or null on a miss or when expired. A hit refreshes recency. */
   get(key: string): string | null {
-    if (!this.config.enabled) {
-      return null
-    }
     if (
+      !this.config.enabled ||
       !Number.isFinite(this.config.ttlMs) ||
       !Number.isFinite(this.config.maxItems)
     ) {
@@ -60,18 +55,13 @@ export class TranslationCache {
 
   /** Stores a translation, then evicts the least recently used entries beyond `maxItems`. */
   set(key: string, value: string): void {
-    if (!this.config.enabled) {
-      return
-    }
-
     if (
+      !this.config.enabled ||
       !Number.isFinite(this.config.ttlMs) ||
-      !Number.isFinite(this.config.maxItems)
+      !Number.isFinite(this.config.maxItems) ||
+      this.config.ttlMs <= 0 ||
+      this.config.maxItems <= 0
     ) {
-      return
-    }
-
-    if (this.config.ttlMs <= 0 || this.config.maxItems <= 0) {
       return
     }
 

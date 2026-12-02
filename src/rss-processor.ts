@@ -71,7 +71,7 @@ export class RSSProcessor {
 
       const batchItems: BatchTranslateItem[] = []
 
-      if (feed.title && !excludeFeedTitle) {
+      if (!excludeFeedTitle && feed.title) {
         batchItems.push({ id: 'feed-title', text: feed.title })
       }
       if (feed.description) {
@@ -82,7 +82,7 @@ export class RSSProcessor {
       // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
       if (feed.items?.length) {
         for (const [index, item] of feed.items.entries()) {
-          if (item.title && !excludeItemTitle) {
+          if (!excludeItemTitle && item.title) {
             batchItems.push({ id: `item-${index}-title`, text: item.title })
           }
 
@@ -110,7 +110,7 @@ export class RSSProcessor {
         Math.min(BATCH_TIMEOUT_MS, remainingMs)
       )
 
-      if (feed.title && !excludeFeedTitle && translations.has('feed-title')) {
+      if (!excludeFeedTitle && feed.title && translations.has('feed-title')) {
         feed.title = translations.get('feed-title') ?? feed.title
       }
       if (feed.description && translations.has('feed-description')) {
@@ -124,7 +124,7 @@ export class RSSProcessor {
           const titleKey = `item-${index}-title`
           const contentKey = `item-${index}-content`
 
-          if (item.title && !excludeItemTitle && translations.has(titleKey)) {
+          if (!excludeItemTitle && item.title && translations.has(titleKey)) {
             item.title = translations.get(titleKey) ?? item.title
           }
 
@@ -133,18 +133,20 @@ export class RSSProcessor {
             item.content ??
             item.description ??
             item.summary
-          if (content && translations.has(contentKey)) {
-            const translatedContent = translations.get(contentKey) ?? content
+          if (!content || !translations.has(contentKey)) {
+            continue
+          }
 
-            if (item.contentEncoded) {
-              item.contentEncoded = translatedContent
-            } else if (item.content) {
-              item.content = translatedContent
-            } else if (item.description) {
-              item.description = translatedContent
-            } else if (item.summary) {
-              item.summary = translatedContent
-            }
+          const translatedContent = translations.get(contentKey) ?? content
+
+          if (item.contentEncoded) {
+            item.contentEncoded = translatedContent
+          } else if (item.content) {
+            item.content = translatedContent
+          } else if (item.description) {
+            item.description = translatedContent
+          } else if (item.summary) {
+            item.summary = translatedContent
           }
         }
       }
@@ -172,6 +174,7 @@ export class RSSProcessor {
       rss: {
         $: {
           version: '2.0',
+          // eslint-disable-next-line unicorn/prefer-https -- XML namespace identifier, not a fetched URL; must stay http://
           'xmlns:content': 'http://purl.org/rss/1.0/modules/content/',
           'xmlns:dc': 'http://purl.org/dc/elements/1.1/',
         },

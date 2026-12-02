@@ -206,6 +206,7 @@ describe('Type Definitions', () => {
         rss: {
           $: {
             version: '2.0',
+            // eslint-disable-next-line unicorn/prefer-https -- XML namespace identifier, not a fetched URL
             'xmlns:content': 'http://purl.org/rss/1.0/modules/content/',
             'xmlns:dc': 'http://purl.org/dc/elements/1.1/',
           },
@@ -230,6 +231,7 @@ describe('Type Definitions', () => {
 
       expect(rssObject.rss.$.version).toBe('2.0')
       expect(rssObject.rss.$['xmlns:content']).toBe(
+        // eslint-disable-next-line unicorn/prefer-https -- XML namespace identifier, not a fetched URL
         'http://purl.org/rss/1.0/modules/content/'
       )
       expect(rssObject.rss.$['xmlns:dc']).toBe(
@@ -244,6 +246,7 @@ describe('Type Definitions', () => {
         rss: {
           $: {
             version: '2.0',
+            // eslint-disable-next-line unicorn/prefer-https -- XML namespace identifier, not a fetched URL
             'xmlns:content': 'http://purl.org/rss/1.0/modules/content/',
             'xmlns:dc': 'http://purl.org/dc/elements/1.1/',
           },

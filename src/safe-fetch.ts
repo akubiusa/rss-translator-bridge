@@ -168,9 +168,9 @@ function decodeWithLabel(
  * @param contentType Content-Type header
  * @returns The decoded body
  */
-function decodeBody(body: Buffer, contentType: string | undefined): string {
+function decodeBody(body: Buffer, contentType = ''): string {
   if (body[0] === 0xef && body[1] === 0xbb && body[2] === 0xbf) {
-    return new TextDecoder('utf8').decode(body)
+    return new TextDecoder('utf-8').decode(body)
   }
   if (body[0] === 0xff && body[1] === 0xfe) {
     return new TextDecoder('utf-16le').decode(body)
@@ -179,9 +179,7 @@ function decodeBody(body: Buffer, contentType: string | undefined): string {
     return new TextDecoder('utf-16be').decode(body)
   }
 
-  const headerLabel = /charset\s*=\s*["']?([^\s"';]+)/i.exec(
-    contentType ?? ''
-  )?.[1]
+  const headerLabel = /charset\s*=\s*["']?([^\s"';]+)/i.exec(contentType)?.[1]
   const declaredLabel =
     /^<\?xml[^>]*?\sencoding\s*=\s*["']([A-Za-z][\w.-]*)["']/.exec(
       body.subarray(0, XML_DECLARATION_SCAN_BYTES).toString('latin1')
