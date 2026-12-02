@@ -88,7 +88,7 @@ function element(selector: string): HTMLElement {
 }
 
 function textOf(selector: string): string {
-  return element(selector).textContent
+  return element(selector).textContent ?? ''
 }
 
 function displayOf(selector: string): string {
