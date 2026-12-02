@@ -1,10 +1,12 @@
+FROM ghcr.io/pnpm/pnpm:12.24.0-alpine AS pnpm
+
 # The Node.js major version mirrors `.node-version`; keep them in sync.
-# Node.js 25+ no longer bundles Corepack, so it is installed explicitly.
 FROM node:26-alpine AS builder
 
 WORKDIR /app
 
-RUN npm install -g corepack@0.36.0 && corepack enable
+COPY --from=pnpm /opt/pnpm /opt/pnpm
+RUN ln -s /opt/pnpm/pnpm /usr/local/bin/pnpm
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
@@ -16,7 +18,8 @@ FROM node:26-alpine AS runtime
 
 WORKDIR /app
 
-RUN npm install -g corepack@0.36.0 && corepack enable
+COPY --from=pnpm /opt/pnpm /opt/pnpm
+RUN ln -s /opt/pnpm/pnpm /usr/local/bin/pnpm
 
 ENV NODE_ENV=production
 
