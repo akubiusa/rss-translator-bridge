@@ -5,7 +5,13 @@ export default {
   setupFiles: ['<rootDir>/jest.setup.js'],
   roots: ['<rootDir>/src'],
   testMatch: ['**/__tests__/**/*.test.ts'],
+  // fastify 5 pulls ESM-only cookie / content-disposition; transform them so CJS-mode jest can load them
+  transformIgnorePatterns: [
+    '/node_modules/(?!(\\.pnpm/[^/]+/node_modules/)?(cookie|content-disposition)/)',
+  ],
   transform: {
+    '^.+/node_modules/(\\.pnpm/[^/]+/node_modules/)?(cookie|content-disposition)/.+\\.js$':
+      ['ts-jest', { tsconfig: { allowJs: true } }],
     '^.+\\.ts$': [
       'ts-jest',
       {
