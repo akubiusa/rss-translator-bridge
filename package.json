@@ -35,7 +35,7 @@
     "xml2js": "^0.6.2"
   },
   "devDependencies": {
-    "@book000/eslint-config": "^1.17.18",
+    "@book000/eslint-config": "1.17.18",
     "@types/jest": "^29.5.0",
     "@types/node": "^22.0.0",
     "@types/xml2js": "^0.4.14",
