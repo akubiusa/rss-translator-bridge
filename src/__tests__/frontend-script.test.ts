@@ -88,7 +88,9 @@ function element(selector: string): HTMLElement {
 }
 
 function textOf(selector: string): string {
-  return element(selector).textContent ?? ''
+  // Typed as Node: Element.textContent is `string` since TS 5.9, but Node.textContent stays `string | null`.
+  const node: Node = element(selector)
+  return node.textContent ?? ''
 }
 
 function displayOf(selector: string): string {
