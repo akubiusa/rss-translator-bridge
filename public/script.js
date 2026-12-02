@@ -9,6 +9,7 @@ class RSSTranslator {
     this.requestUrlInput = document.querySelector('#requestUrl')
     this.copyUrlBtn = document.querySelector('#copyUrlBtn')
     this.openUrlBtn = document.querySelector('#openUrlBtn')
+    this.currentRequestUrl = undefined
 
     this.init()
   }
@@ -24,15 +25,16 @@ class RSSTranslator {
 
     const formData = new FormData(this.form)
     const url = formData.get('url')
-    const sourceLang = formData.get('sourceLang')
-    const targetLang = formData.get('targetLang')
-    const excludeFeedTitle = formData.get('excludeFeedTitle') ? 'true' : 'false'
-    const excludeItemTitle = formData.get('excludeItemTitle') ? 'true' : 'false'
 
     if (!url) {
       this.showError('RSS URLを入力してください')
       return
     }
+
+    const sourceLang = formData.get('sourceLang')
+    const targetLang = formData.get('targetLang')
+    const excludeFeedTitle = formData.get('excludeFeedTitle') ? 'true' : 'false'
+    const excludeItemTitle = formData.get('excludeItemTitle') ? 'true' : 'false'
 
     this.startTranslation()
 
@@ -181,15 +183,13 @@ class RSSTranslator {
 
     // Highlight the XML; the original pane shows a notice when the original
     // feed is unavailable
-    const originalCode = document
-      .querySelector('#originalXml')
-      .querySelector('code')
+    const originalCode = document.querySelector('#originalXml code')
     if (originalXml === undefined) {
       originalCode.textContent = '元のRSSフィードを取得できませんでした'
     } else {
       originalCode.innerHTML = this.highlightXML(originalXml)
     }
-    document.querySelector('#translatedXml').querySelector('code').innerHTML =
+    document.querySelector('#translatedXml code').innerHTML =
       this.highlightXML(translatedXml)
 
     this.performanceSection.style.display = 'block'
@@ -303,16 +303,16 @@ document.addEventListener('DOMContentLoaded', () => {
 // Detailed performance display
 globalThis.addEventListener('load', () => {
   const perfEntries = performance.getEntriesByType('navigation')
-  if (perfEntries.length > 0) {
-    const perfData = perfEntries[0]
-    console.log('Page Load Performance:', {
-      'DNS Lookup': `${(perfData.domainLookupEnd - perfData.domainLookupStart).toFixed(2)}ms`,
-      'TCP Connection': `${(perfData.connectEnd - perfData.connectStart).toFixed(2)}ms`,
-      'TLS Setup': `${(perfData.secureConnectionStart > 0 ? perfData.connectEnd - perfData.secureConnectionStart : 0).toFixed(2)}ms`,
-      Request: `${(perfData.responseStart - perfData.requestStart).toFixed(2)}ms`,
-      Response: `${(perfData.responseEnd - perfData.responseStart).toFixed(2)}ms`,
-      'DOM Processing': `${(perfData.domContentLoadedEventEnd - perfData.responseEnd).toFixed(2)}ms`,
-      Total: `${(perfData.loadEventEnd - perfData.navigationStart).toFixed(2)}ms`,
-    })
-  }
+  if (perfEntries.length === 0) return
+
+  const perfData = perfEntries[0]
+  console.log('Page Load Performance:', {
+    'DNS Lookup': `${(perfData.domainLookupEnd - perfData.domainLookupStart).toFixed(2)}ms`,
+    'TCP Connection': `${(perfData.connectEnd - perfData.connectStart).toFixed(2)}ms`,
+    'TLS Setup': `${(perfData.secureConnectionStart > 0 ? perfData.connectEnd - perfData.secureConnectionStart : 0).toFixed(2)}ms`,
+    Request: `${(perfData.responseStart - perfData.requestStart).toFixed(2)}ms`,
+    Response: `${(perfData.responseEnd - perfData.responseStart).toFixed(2)}ms`,
+    'DOM Processing': `${(perfData.domContentLoadedEventEnd - perfData.responseEnd).toFixed(2)}ms`,
+    Total: `${(perfData.loadEventEnd - perfData.navigationStart).toFixed(2)}ms`,
+  })
 })

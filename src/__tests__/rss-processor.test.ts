@@ -395,7 +395,7 @@ describe('RSSProcessor', () => {
       consoleSpy.mockRestore()
     })
 
-    it.each([
+    it.each<[string, Error]>([
       [
         'UnsafeUrlError',
         new UnsafeUrlError('Blocked destination: internal.test'),

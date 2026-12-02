@@ -2,10 +2,7 @@ import { CacheControlConfig } from './types.js'
 
 /** Normalizes a Cache-Control duration to a non-negative integer number of seconds. */
 function normalizeCacheSeconds(value: number): number {
-  if (!Number.isFinite(value) || value <= 0) {
-    return 0
-  }
-  return Math.floor(value)
+  return !Number.isFinite(value) || value <= 0 ? 0 : Math.floor(value)
 }
 
 /**

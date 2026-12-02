@@ -26,7 +26,7 @@ const HOSTS: Record<string, string[] | undefined> = {
 
 // Allow only the test server's loopback address; everything else uses the production check
 const allowLoopback = (address: string): boolean =>
-  address === '127.0.0.1' ? false : isBlockedAddress(address)
+  address !== '127.0.0.1' && isBlockedAddress(address)
 
 const fakeLookup: net.LookupFunction = (hostname, options, callback) => {
   const addresses = HOSTS[hostname]
@@ -34,7 +34,7 @@ const fakeLookup: net.LookupFunction = (hostname, options, callback) => {
     callback(
       Object.assign(new Error(`ENOTFOUND ${hostname}`), {
         code: 'ENOTFOUND',
-      }) as NodeJS.ErrnoException,
+      }),
       '',
       0
     )
@@ -68,13 +68,16 @@ const resolveTo =
 const declaration = (encoding: string) =>
   `<?xml version="1.0" encoding="${encoding}"?>`
 
-const utf16le = (text: string) =>
-  Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(text, 'utf16le')])
+const utf16le = () =>
+  Buffer.concat([
+    Buffer.from([0xff, 0xfe]),
+    Buffer.from('<title>日本語</title>', 'utf16le'),
+  ])
 
-const utf16be = (text: string) =>
+const utf16be = () =>
   Buffer.concat([
     Buffer.from([0xfe, 0xff]),
-    Buffer.from(text, 'utf16le').swap16(),
+    Buffer.from('<title>日本語</title>', 'utf16le').swap16(),
   ])
 
 describe('safe-fetch', () => {
@@ -145,6 +148,7 @@ describe('safe-fetch', () => {
 
     it('rejects a URL with credentials', async () => {
       await expect(
+        // eslint-disable-next-line unicorn/prefer-https -- SSRF fixture, the http:// scheme is intentional
         safeFetchText('http://user:secret@example.com/')
       ).rejects.toThrow(new UnsafeUrlError('URL must not contain credentials'))
     })
@@ -497,20 +501,17 @@ describe('safe-fetch', () => {
       })
 
       it('decodes UTF-16LE with a BOM', async () => {
-        serve(utf16le('<title>日本語</title>'))
+        serve(utf16le())
         await expect(fetchText('/')).resolves.toBe('<title>日本語</title>')
       })
 
       it('decodes UTF-16BE with a BOM', async () => {
-        serve(utf16be('<title>日本語</title>'))
+        serve(utf16be())
         await expect(fetchText('/')).resolves.toBe('<title>日本語</title>')
       })
 
       it('prefers a BOM over the header charset', async () => {
-        serve(
-          utf16le('<title>日本語</title>'),
-          'application/rss+xml; charset=utf-8'
-        )
+        serve(utf16le(), 'application/rss+xml; charset=utf-8')
         await expect(fetchText('/')).resolves.toBe('<title>日本語</title>')
       })
 
